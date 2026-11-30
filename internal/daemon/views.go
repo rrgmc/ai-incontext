@@ -5,7 +5,6 @@ import (
 	"embed"
 	"fmt"
 	"html/template"
-	"os"
 	"path/filepath"
 	"sort"
 	"strconv"
@@ -283,7 +282,7 @@ func (d *Daemon) docPayload(w *Workspace, rel string) map[string]any {
 	if !specsrc.IsMarkdown(abs) {
 		// A text document that is not markdown: its source, with the line
 		// range of the current question highlighted.
-		src, err := os.ReadFile(abs)
+		src, err := specsrc.ReadFile(abs)
 		if err != nil {
 			out["html"] = `<p class="empty">` + template.HTMLEscapeString(err.Error()) + `</p>`
 			return out
@@ -343,7 +342,7 @@ func (d *Daemon) codePayload(w *Workspace, t *CodeTab, start, end int) map[strin
 		rel = r
 	}
 	out := map[string]any{"path": t.Path, "rel": rel, "name": filepath.Base(t.Path), "start": start, "end": end, "stale": t.Stale}
-	src, err := os.ReadFile(t.Path)
+	src, err := specsrc.ReadFile(t.Path)
 	if err != nil {
 		out["html"] = `<p class="empty">` + template.HTMLEscapeString(err.Error()) + `</p>`
 		return out
