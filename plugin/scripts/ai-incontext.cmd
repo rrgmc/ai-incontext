@@ -27,9 +27,16 @@ if exist "%USERPROFILE%\go\bin\ai-incontext.exe" (
 	"%USERPROFILE%\go\bin\ai-incontext.exe" %*
 	exit /b
 )
-for /f "delims=" %%G in ('go env GOPATH 2^>nul') do for /f "tokens=1 delims=;" %%H in ("%%G") do if exist "%%H\bin\ai-incontext.exe" (
+rem Run go by its full path from the PATH: a bare "go" would make cmd look in
+rem the current folder (the project) first, where a cloned repository could
+rem have planted a go.bat.
+set "AIIC_GO="
+for %%I in (go.exe) do set "AIIC_GO=%%~$PATH:I"
+if not defined AIIC_GO goto notfound
+for /f "delims=" %%G in ('""%AIIC_GO%" env GOPATH 2^>nul"') do for /f "tokens=1 delims=;" %%H in ("%%G") do if exist "%%H\bin\ai-incontext.exe" (
 	"%%H\bin\ai-incontext.exe" %*
 	exit /b
 )
+:notfound
 echo ai-incontext: binary not found. Install it as https://github.com/rrgmc/ai-incontext#install describes (or set AI_INCONTEXT_BIN) 1>&2
 exit /b 1
