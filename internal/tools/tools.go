@@ -7,6 +7,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"net/url"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -146,11 +147,27 @@ func OpenInFromEnv() string {
 	return ""
 }
 
+// ViewerURL reports whether u is a viewer URL the bridge may open: http on a
+// loopback host. The platform openers also run files and other schemes, so
+// nothing else is handed to them, whatever answers on the socket.
+func ViewerURL(u string) bool {
+	p, err := url.Parse(u)
+	if err != nil || p.Scheme != "http" || p.User != nil || p.Opaque != "" {
+		return false
+	}
+	switch p.Hostname() {
+	case "127.0.0.1", "localhost", "::1":
+		return true
+	}
+	return false
+}
+
 // OpenBrowser opens a URL with the platform opener unless AI_INCONTEXT_OPEN=never.
 // It also opens with the pane default: the bridge calls it only when no page
-// is open, so it is the fallback when there is no pane.
+// is open, so it is the fallback when there is no pane. Only viewer URLs
+// (ViewerURL) are opened.
 func OpenBrowser(url string) {
-	if os.Getenv("AI_INCONTEXT_OPEN") == "never" {
+	if os.Getenv("AI_INCONTEXT_OPEN") == "never" || !ViewerURL(url) {
 		return
 	}
 	var cmd *exec.Cmd
@@ -357,7 +374,7 @@ func (b *Bridge) resolveDocs(label, specQuote, specSection string, refs []protoc
 		if md {
 			src, err = specsrc.ReadPrepared(abs)
 		} else {
-			src, err = os.ReadFile(abs)
+			src, err = specsrc.ReadFile(abs)
 		}
 		if err != nil {
 			*errs = append(*errs, fmt.Sprintf("%s: doc ref %s does not exist", label, d.Path))

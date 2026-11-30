@@ -120,7 +120,7 @@ func (wd *workDoc) score(path string) int {
 	if inSpecFolder(path) {
 		n++
 	}
-	if src, err := os.ReadFile(path); err == nil {
+	if src, err := specsrc.ReadFile(path); err == nil {
 		if specKind.Match(src) || len(specHeading.FindAll(src, -1)) >= 2 {
 			n++
 		}

@@ -96,7 +96,8 @@ resolved code refs.
    `none`, send `ask_cancel` and return a tool error. If `viewers` is 0, open
    the workspace `url` with `open` (macOS), `xdg-open` (Linux) or
    `rundll32 url.dll,FileProtocolHandler` (Windows), unless
-   `AI_INCONTEXT_OPEN=never`.
+   `AI_INCONTEXT_OPEN=never`. Only an `http` URL on a loopback host is opened:
+   those openers also run files and other schemes.
 5. Wait for `ask_result` up to `AI_INCONTEXT_ASK_WAIT` (default **10 min**):
    - Got `ask_result` → map it to the tool result (01).
    - Timed out → return `status: "pending"` with `qs_id`. **The question stays

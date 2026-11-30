@@ -433,7 +433,7 @@ func (w *Workspace) addCode(r protocol.ResolvedRef) {
 	if st, err := os.Stat(r.Path); err == nil {
 		t.mtime, t.size = st.ModTime(), st.Size()
 	}
-	if src, err := os.ReadFile(r.Path); err == nil {
+	if src, err := specsrc.ReadFile(r.Path); err == nil {
 		t.Lines = render.LineCount(src)
 	}
 	w.Code = append(w.Code, t)

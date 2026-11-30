@@ -20,6 +20,7 @@ import (
 	"golang.org/x/tools/go/packages"
 
 	"github.com/rrgmc/ai-incontext/internal/protocol"
+	"github.com/rrgmc/ai-incontext/internal/specsrc"
 )
 
 // Resolver resolves code refs.
@@ -101,7 +102,7 @@ func GitRoot(dir string) string {
 }
 
 func countLines(abs string) (int, error) {
-	data, err := os.ReadFile(abs)
+	data, err := specsrc.ReadFile(abs)
 	if err != nil {
 		return 0, err
 	}
