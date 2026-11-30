@@ -337,7 +337,10 @@ Match          = "exact" | "normalized" | "fuzzy" | "heading" | "none"
   `~/Library/Caches/ai-incontext/ai-incontext.sock`, or on Windows
   `%LOCALAPPDATA%\ai-incontext\ai-incontext.sock`. Override with `$AI_INCONTEXT_SOCKET`;
   keep the path under about 100 bytes, the Unix socket limit.
-  The daemon creates it with mode `0600`.
+  The daemon creates it with mode `0600`. On Linux and macOS it refuses a socket
+  folder that is a symlink, belongs to another user (other than root), or that
+  others may write to without the sticky bit; the bridge, the hook and `serve`
+  refuse a socket file another user owns.
 - Framing: **NDJSON**: one JSON object per line, UTF-8, `\n` terminated. Maximum
   line length 4 MiB.
 - One connection per bridge; that connection is the workspace.

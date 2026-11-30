@@ -139,6 +139,9 @@ go install ./cmd/ai-incontext && ai-incontext serve --restart
 - HTTP listens on and accepts loopback only, checks the `Host` header, checks
   `Origin` on POSTs, needs the access key (`internal/daemon/auth.go`), sends
   a strict CSP and no CORS headers. Keep it that way.
+- Read documents and code with `specsrc.ReadFile` (regular files, at most
+  8 MiB), dial the socket with `protocol.DialSocket` (refuses another user's
+  socket), and open URLs only through `tools.OpenBrowser` (loopback `http`).
 - The environment variables (`AI_INCONTEXT_SOCKET`, `AI_INCONTEXT_ADDR`,
   `AI_INCONTEXT_ASK_MODE`, `AI_INCONTEXT_DOC_PATHS`,
   `AI_INCONTEXT_ASK_WAIT`, `AI_INCONTEXT_OPEN`, `AI_INCONTEXT_AWAY`, `AI_INCONTEXT_DAEMON`) are listed in the
