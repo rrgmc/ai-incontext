@@ -14,6 +14,22 @@ release is tagged.
 
 See [changelog.d/](changelog.d/).
 
+## [1.10.0] - 2026-11-30
+
+### Changed
+
+- The project is renamed from ai-contextview to ai-incontext ("questions in
+  context"). The binary, the Go module (`github.com/rrgmc/ai-incontext`), the
+  Claude Code plugin and marketplace, the MCP tool names, the
+  `/incontext-pane` command and the socket and cache folders all use the new
+  name. The environment variables are now `AI_INCONTEXT_*`; the old
+  `AI_CONTEXTVIEW_*` names are no longer read.
+- This release breaks existing setups. To upgrade, stop the old daemon
+  (`ai-contextview serve --stop`), uninstall the `ai-contextview` plugin and
+  marketplace, then install the binary and the plugin under the new name as
+  the README describes. Rename any `AI_CONTEXTVIEW_*` variables in your
+  settings.
+
 ## [1.9.0] - 2026-11-28
 
 ### Added
@@ -417,7 +433,8 @@ See [changelog.d/](changelog.d/).
 
 - The Changes tab stays on the file shown in the Spec tab.
 
-[Unreleased]: https://github.com/rrgmc/ai-incontext/compare/v1.9.0...HEAD
+[Unreleased]: https://github.com/rrgmc/ai-incontext/compare/v1.10.0...HEAD
+[1.10.0]: https://github.com/rrgmc/ai-incontext/compare/v1.9.0...v1.10.0
 [1.9.0]: https://github.com/rrgmc/ai-incontext/compare/v1.8.1...v1.9.0
 [1.8.1]: https://github.com/rrgmc/ai-incontext/compare/v1.8.0...v1.8.1
 [1.8.0]: https://github.com/rrgmc/ai-incontext/compare/v1.7.0...v1.8.0
