@@ -1,22 +1,22 @@
 ---
 name: ask-mode
-description: Turn on ai-contextview ask mode for the rest of the session, so every question Claude asks goes to the ai-contextview viewer (a browser page) instead of the chat, with or without a spec. Use when the user runs /ask-mode or asks to route, send or ask all questions through ai-contextview or the viewer from now on; "/ask-mode off" turns it off and hands the questions back to the chat, even with a spec open. Do NOT use for writing a spec (use spec-elaborate), or when the user wants the questions in the pane beside the chat (use ask-mode-mod).
+description: Turn on ai-incontext ask mode for the rest of the session, so every question Claude asks goes to the ai-incontext viewer (a browser page) instead of the chat, with or without a spec. Use when the user runs /ask-mode or asks to route, send or ask all questions through ai-incontext or the viewer from now on; "/ask-mode off" turns it off and hands the questions back to the chat, even with a spec open. Do NOT use for writing a spec (use spec-elaborate), or when the user wants the questions in the pane beside the chat (use ask-mode-mod).
 argument-hint: "[off]"
 ---
 
-# Ask mode with ai-contextview
+# Ask mode with ai-incontext
 
 Ask mode sends every question you ask the user for the rest of this session
-to the ai-contextview viewer, a browser page beside the chat. The user answers
+to the ai-incontext viewer, a browser page beside the chat. The user answers
 there, next to the code each question is about.
 
 ## The viewer's tools
 
-Use the ai-contextview MCP server's tools:
-`mcp__plugin_ai-contextview_ai-contextview__ask_mode`,
-`mcp__plugin_ai-contextview_ai-contextview__ask` and
-`mcp__plugin_ai-contextview_ai-contextview__ask_wait`. If they are deferred, load
-them first with ToolSearch. Never call the `mcp__ai-contextview__…` tools in this
+Use the ai-incontext MCP server's tools:
+`mcp__plugin_ai-incontext_ai-incontext__ask_mode`,
+`mcp__plugin_ai-incontext_ai-incontext__ask` and
+`mcp__plugin_ai-incontext_ai-incontext__ask_wait`. If they are deferred, load
+them first with ToolSearch. Never call the `mcp__ai-incontext__…` tools in this
 skill: they drive the pane. Below, `ask_mode`, `ask` and `ask_wait` mean the
 viewer's tools.
 
@@ -37,7 +37,7 @@ viewer's tools.
 
 ## While ask mode is on
 
-- Ask **every** question with the ai-contextview `ask` tool: clarifying
+- Ask **every** question with the ai-incontext `ask` tool: clarifying
   questions, choices between approaches, confirmations. Never ask in plain
   chat text and never with another question tool. A hook blocks the built-in
   question tool while ask mode is on.

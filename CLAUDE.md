@@ -1,20 +1,20 @@
-# ai-contextview
+# ai-incontext
 
-ai-contextview shows each of Claude's questions together with its context: the
+ai-incontext shows each of Claude's questions together with its context: the
 document passage it is about and the code at the right lines. Spec elaboration
-builds on it. It is one Go binary, `ai-contextview`:
+builds on it. It is one Go binary, `ai-incontext`:
 
-- `ai-contextview mcp`: a stdio MCP server ("bridge"), one per Claude session. It
+- `ai-incontext mcp`: a stdio MCP server ("bridge"), one per Claude session. It
   offers the tools `spec_show`, `focus`, `ask`, `ask_wait`, `ask_mode`,
   `ask_here` and `spec_done`.
-- `ai-contextview serve`: the viewer daemon, one per user. It serves the web page
+- `ai-incontext serve`: the viewer daemon, one per user. It serves the web page
   (`http://127.0.0.1:7878`) and talks to the bridges over a Unix socket.
-- `ai-contextview hook`: a Claude Code hook. It blocks the built-in
+- `ai-incontext hook`: a Claude Code hook. It blocks the built-in
   `AskUserQuestion` only in a session that has a spec open or is in ask mode
   (and allows it while the questions are in the chat, `ask_here`),
   and reports written markdown files and started skills, so the daemon can
   pick the working document (docs/07-layers.md).
-- `ai-contextview fakeapp`: a terminal stand-in for the daemon, for testing.
+- `ai-incontext fakeapp`: a terminal stand-in for the daemon, for testing.
 
 The design is in [docs/](docs/README.md); the contract between the parts is
 [docs/01-protocol.md](docs/01-protocol.md). Keep the docs in step with the
@@ -24,7 +24,7 @@ code: a change in behavior updates the matching doc, and
 ## Always work in a git worktree
 
 Never edit files, build or commit in the main checkout
-(`ai-contextview/`). Other sessions use it at the same time, and a
+(`ai-incontext/`). Other sessions use it at the same time, and a
 branch switch or an uncommitted edit there affects all of them. The main
 checkout stays on `master` and clean.
 
@@ -32,7 +32,7 @@ For every change, before the first edit:
 
 1. Create a branch and a worktree next to the main checkout, from `master`:
    ```bash
-   git worktree add -b <type>/<name> ../ai-contextview-<name> master
+   git worktree add -b <type>/<name> ../ai-incontext-<name> master
    ```
    A session the Claude desktop app started in its own worktree
    (`.claude/worktrees/…`) already has one: work there.
@@ -53,7 +53,7 @@ Read-only work (reading code, answering questions) needs no worktree.
 
 | Path | What it holds |
 |---|---|
-| `cmd/ai-contextview/` | Subcommands, `serve` flags (`--detach`, `--restart`, `--stop`), version string |
+| `cmd/ai-incontext/` | Subcommands, `serve` flags (`--detach`, `--restart`, `--stop`), version string |
 | `internal/protocol/` | Socket envelope and messages, MCP tool inputs and outputs, socket path |
 | `internal/tools/` | The MCP tools: validation, quote pre-check, ref resolution, `ask` blocking |
 | `internal/appconn/` | Bridge side of the socket: lazy connect, daemon start, reconnect and replay |
@@ -62,7 +62,7 @@ Read-only work (reading code, answering questions) needs no worktree.
 | `internal/specsrc/` | Quote matching (exact, normalized, fuzzy, heading), sections, spec roots |
 | `internal/resolve/` | Code refs: line ranges, Go symbols via `go/packages` |
 | `internal/hook/` | The hook: blocking `AskUserQuestion`, reporting written documents and skills |
-| `internal/glob/` | Glob patterns with `**`, for spec-mode paths and `AI_CONTEXTVIEW_DOC_PATHS` |
+| `internal/glob/` | Glob patterns with `**`, for spec-mode paths and `AI_INCONTEXT_DOC_PATHS` |
 | `internal/gitwt/` | Git worktrees of a repository, from its `.git` files, for spec-mode paths |
 | `internal/identity/` | Workspace id, project name, Claude and ancestor process ids |
 | `internal/e2e/` | End-to-end tests, including the multi-process test |
@@ -104,7 +104,7 @@ it. It does not run the `claude plugin` checks. On pull requests it also
 requires a `changelog.d/` fragment unless the PR has the `no-changelog` label.
 `CI result` sums up every job; it is the check the `master` ruleset requires.
 
-Versions come from git tags (`cmd/ai-contextview/version.go`). To release, run
+Versions come from git tags (`cmd/ai-incontext/version.go`). To release, run
 `go run ./tools/changelog release X.Y.Z` on a branch, merge it through a pull
 request (label `no-changelog`), then tag the merge commit on `master` with
 `vX.Y.Z` and push the tag. The `Release` workflow checks the changelog, tests,
@@ -124,7 +124,7 @@ the files into `CHANGELOG.md` as
 To try a change locally, install it and replace the running daemon:
 
 ```bash
-go install ./cmd/ai-contextview && ai-contextview serve --restart
+go install ./cmd/ai-incontext && ai-incontext serve --restart
 ```
 
 ## Things to know
@@ -138,7 +138,7 @@ go install ./cmd/ai-contextview && ai-contextview serve --restart
   before it listens.
 - HTTP accepts loopback only, checks the `Host` header, checks `Origin` on
   POSTs and sends no CORS headers. Keep it that way.
-- The environment variables (`AI_CONTEXTVIEW_SOCKET`, `AI_CONTEXTVIEW_ADDR`,
-  `AI_CONTEXTVIEW_ASK_MODE`, `AI_CONTEXTVIEW_DOC_PATHS`,
-  `AI_CONTEXTVIEW_ASK_WAIT`, `AI_CONTEXTVIEW_OPEN`, `AI_CONTEXTVIEW_AWAY`, `AI_CONTEXTVIEW_DAEMON`) are listed in the
+- The environment variables (`AI_INCONTEXT_SOCKET`, `AI_INCONTEXT_ADDR`,
+  `AI_INCONTEXT_ASK_MODE`, `AI_INCONTEXT_DOC_PATHS`,
+  `AI_INCONTEXT_ASK_WAIT`, `AI_INCONTEXT_OPEN`, `AI_INCONTEXT_AWAY`, `AI_INCONTEXT_DAEMON`) are listed in the
   README.

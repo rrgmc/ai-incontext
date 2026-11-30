@@ -1,12 +1,12 @@
 {
-  "name": "ai-contextview",
+  "name": "ai-incontext",
   "owner": {
     "name": "Rangel Reale"
   },
-  "description": "ai-contextview: a front end for Claude's questions, with the documents and code they are about.",
+  "description": "ai-incontext: a front end for Claude's questions, with the documents and code they are about.",
   "plugins": [
     {
-      "name": "ai-contextview",
+      "name": "ai-incontext",
       "source": "./plugin",
       "description": "A front end for Claude's questions, with the documents and code they are about, and spec elaboration on top of it; in a browser page or in a pane beside the chat."
     }

@@ -2,8 +2,8 @@
 
 There are three interfaces:
 
-1. **MCP tools**: what Claude sees (Claude ↔ `ai-contextview mcp`).
-2. **Socket protocol**: bridge ↔ daemon (`ai-contextview mcp` ↔ `ai-contextview serve`).
+1. **MCP tools**: what Claude sees (Claude ↔ `ai-incontext mcp`).
+2. **Socket protocol**: bridge ↔ daemon (`ai-incontext mcp` ↔ `ai-incontext serve`).
 3. **HTTP/SSE**: daemon ↔ browser. Internal to the daemon and its embedded UI,
    so it is described in 03, not versioned here.
 
@@ -74,7 +74,7 @@ Result:
 
 The result also has `url`, the viewer page of the session, and by default
 `"open": "pane"`: the caller opens `url` in the built-in browser pane of the
-Claude desktop app, when that pane is available. `AI_CONTEXTVIEW_OPEN=browser` or
+Claude desktop app, when that pane is available. `AI_INCONTEXT_OPEN=browser` or
 `never` leaves `open` out. Without the pane, the bridge opens the default
 browser when an `ask` finds no open page (see `ask_shown` with `viewers: 0`).
 
@@ -193,10 +193,10 @@ Result, one of:
 `ask_in_chat` means nobody is at the viewer, for example because the user
 follows the session over Remote Control from another device, where a
 `127.0.0.1` page cannot open. Claude asks the same questions in the chat with
-the built-in question tool, which `ai-contextview hook` allows while the
+the built-in question tool, which `ai-incontext hook` allows while the
 questions are in the chat (`ask_here`). `ask` returns it at once while they
 are in the chat, and also at the nudge (Failure modes) unless
-`AI_CONTEXTVIEW_AWAY=wait`.
+`AI_INCONTEXT_AWAY=wait`.
 
 `deferred` (optional, `answered` only) lists the questions the user chose
 **Decide later** for. Each also appears in `answers` with `"deferred": true`,
@@ -226,7 +226,7 @@ or back to the viewer with `{"off": true}`. Result:
 the viewer is closed (`closed`); Claude asks it again in the chat. Ask mode
 and an open spec stay as they are. The questions come back to the viewer by
 themselves when someone uses a viewer page (`presence` with `active=1`). The
-`ask-here` skill (`/ai-contextview:ask-here`) calls it; the pane mod has no
+`ask-here` skill (`/ai-incontext:ask-here`) calls it; the pane mod has no
 such tool (06).
 
 ### `ask_mode`
@@ -244,7 +244,7 @@ session goes through `ask`, with or without a spec.
   off.
 - **Off hands the questions back to the chat.** Turning ask mode off also
   releases an open spec: the daemon no longer counts the session as active,
-  so `ai-contextview hook` stops blocking the built-in question tool, even
+  so `ai-incontext hook` stops blocking the built-in question tool, even
   while a `spec_show` spec is open and not done. The spec stays in the
   viewer. The tool result has `next`, which tells Claude to ask in the chat
   from now on. Turning ask mode on again ends the release, and so does a
@@ -265,7 +265,7 @@ session goes through `ask`, with or without a spec.
   recently changed copy is used. With no copy anywhere, the path stays
   relative to the session's folder.
 - **The working document.** In ask mode, the markdown files Claude writes are
-  reported by `ai-contextview hook` (04) and one of them becomes the working
+  reported by `ai-incontext hook` (04) and one of them becomes the working
   document, as if `spec_show` had shown it (07, "Finding the working
   document"):
   - ask mode: the first written file;
@@ -283,7 +283,7 @@ session goes through `ask`, with or without a spec.
   without a document; the bridge forgets it too, so a reconnect does not show
   it again. A spec shown with `spec_show` stays.
 - While it is on, `ask` accepts questions with no refs, the daemon counts the
-  session as active, so `ai-contextview hook` blocks the built-in question tool
+  session as active, so `ai-incontext hook` blocks the built-in question tool
   even with no spec open (04), and the spec pane of an empty viewer says that
   ask mode is on.
 - `spec_done` does not end ask mode.
@@ -333,9 +333,9 @@ Match          = "exact" | "normalized" | "fuzzy" | "heading" | "none"
 
 ### Transport
 
-- Unix socket at a fixed path: `$XDG_RUNTIME_DIR/ai-contextview.sock`, or on macOS
-  `~/Library/Caches/ai-contextview/ai-contextview.sock`, or on Windows
-  `%LOCALAPPDATA%\ai-contextview\ai-contextview.sock`. Override with `$AI_CONTEXTVIEW_SOCKET`;
+- Unix socket at a fixed path: `$XDG_RUNTIME_DIR/ai-incontext.sock`, or on macOS
+  `~/Library/Caches/ai-incontext/ai-incontext.sock`, or on Windows
+  `%LOCALAPPDATA%\ai-incontext\ai-incontext.sock`. Override with `$AI_INCONTEXT_SOCKET`;
   keep the path under about 100 bytes, the Unix socket limit.
   The daemon creates it with mode `0600`.
 - Framing: **NDJSON**: one JSON object per line, UTF-8, `\n` terminated. Maximum
@@ -371,7 +371,7 @@ the bridge, so the daemon only sees `docs`.
 
 ### Messages: hook → daemon
 
-`ai-contextview hook` opens its own short connection, sends no `hello`, and finds
+`ai-incontext hook` opens its own short connection, sends no `hello`, and finds
 its session by its ancestor processes, as `active` does.
 
 | type | body | reply |
@@ -379,7 +379,7 @@ its session by its ancestor processes, as `active` does.
 | `active` | `{pids: [int], cwd?}` | `result {active, ws?, url?, ask_mode?, in_chat?}` (`in_chat`: the hook allows the built-in question tool) |
 | `doc_written` | `{pids: [int], path: abs, cwd?}` (a markdown file the hook's file rules let through) | `result {shown: bool, path?}` (`shown` when it just became the working document) |
 | `skill_started` | `{pids: [int], name, cwd?}` | `result {}` |
-| `session_cwd` | `{pids: [int], cwd}`, sent before each of ai-contextview's own MCP tools runs | `result {}` |
+| `session_cwd` | `{pids: [int], cwd}`, sent before each of ai-incontext's own MCP tools runs | `result {}` |
 
 `cwd` is the session's working folder from the hook's input. In a desktop-app
 worktree session it is the worktree, while the bridge was started in the main
@@ -390,7 +390,7 @@ a written file by the folders below `cwd`, so the worktree's own
 `.claude/worktrees/…` folder does not count as a dot-folder.
 
 The hook reports the folder just before the tool runs, which can be before
-the session's bridge connected (its first ai-contextview call). The daemon then
+the session's bridge connected (its first ai-incontext call). The daemon then
 keeps the folder by the hook's ancestor processes for up to ten minutes and
 gives it to the workspace whose `claude_pid` or `bridge_ppid` matches at
 `hello`. The unasked `session_cwd` can also reach the bridge after the tool
@@ -425,7 +425,7 @@ Error codes: `bad_request`, `file_not_found`, `not_markdown`, `empty_folder`,
   happens if the file changed between the pre-check and the show.
 - **`ask_shown` with `viewers: 0`**: no page shows the questions, so a question
   never waits on a page nobody is looking at. What the bridge does depends on
-  `AI_CONTEXTVIEW_OPEN`:
+  `AI_INCONTEXT_OPEN`:
   - `pane` (the default): `ask` returns at once with `pending`, the
     `question_set_id` and the workspace `url`, so Claude can reopen the
     built-in browser pane (for example after the user closed it) and then call
@@ -443,7 +443,7 @@ Error codes: `bad_request`, `file_not_found`, `not_markdown`, `empty_folder`,
   without an answer it sends `viewers`; if the daemon tracks presence and
   `seen` is false (nobody used a page since the questions were shown), the
   bridge sends `ask_here {on: true, auto: true}` and `ask` returns
-  `ask_in_chat`: Claude asks in the chat. With `AI_CONTEXTVIEW_AWAY=wait`, or
+  `ask_in_chat`: Claude asks in the chat. With `AI_INCONTEXT_AWAY=wait`, or
   a daemon that refuses `ask_here`, `ask` returns `pending` with `url`
   instead, and its message tells Claude to say in the chat that questions
   are waiting, then call `ask_wait`. `ask_wait` never nudges. Pages report what they know with `POST /w/{ws}/presence` (03).
@@ -472,7 +472,7 @@ Error codes: `bad_request`, `file_not_found`, `not_markdown`, `empty_folder`,
   version. The daemon rejects a `hello` with an unknown major version, and the
   bridge then returns a tool error telling the user to update. Since bridge and
   daemon ship in one binary this only happens when an old daemon is still
-  running; the error says to run `ai-contextview serve --restart`.
+  running; the error says to run `ai-incontext serve --restart`.
 - Adding new optional fields is allowed without a version bump. Both sides
   ignore fields they don't know. (`doc_refs`, folder `spec_show`, `viewers` and
   `url` were added this way before any release, so protocol stays at 1.)

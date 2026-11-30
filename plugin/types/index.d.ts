@@ -138,7 +138,7 @@ export type WorkDoc = {
 
 declare module 'claude-code' {
   interface PluginState {
-    'ai-contextview': {
+    'ai-incontext': {
       view: Shaped<SpecView | null>
       ui: Shaped<PaneUi>
       ask: Shaped<AskView | null>

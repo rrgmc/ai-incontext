@@ -10,8 +10,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/rrgmc/ai-contextview/internal/daemon"
-	"github.com/rrgmc/ai-contextview/internal/testenv"
+	"github.com/rrgmc/ai-incontext/internal/daemon"
+	"github.com/rrgmc/ai-incontext/internal/testenv"
 )
 
 // fakeSocket makes a file at the socket path that stands for a running
@@ -30,7 +30,7 @@ func TestFakeappHelpDoesNotStart(t *testing.T) {
 			var stdout, stderr bytes.Buffer
 			err := runFakeapp([]string{arg}, sock, strings.NewReader(""), &stdout, &stderr)
 			require.NoError(t, err)
-			assert.Contains(t, stderr.String(), "usage: ai-contextview fakeapp")
+			assert.Contains(t, stderr.String(), "usage: ai-incontext fakeapp")
 			assert.Empty(t, stdout.String())
 			assert.FileExists(t, sock)
 			assert.NoFileExists(t, sock+".lock")

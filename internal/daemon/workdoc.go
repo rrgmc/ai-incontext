@@ -7,9 +7,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/rrgmc/ai-contextview/internal/glob"
-	"github.com/rrgmc/ai-contextview/internal/protocol"
-	"github.com/rrgmc/ai-contextview/internal/specsrc"
+	"github.com/rrgmc/ai-incontext/internal/glob"
+	"github.com/rrgmc/ai-incontext/internal/protocol"
+	"github.com/rrgmc/ai-incontext/internal/specsrc"
 )
 
 // workDoc picks the session's working document from the markdown files

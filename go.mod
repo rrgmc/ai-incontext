@@ -1,4 +1,4 @@
-module github.com/rrgmc/ai-contextview
+module github.com/rrgmc/ai-incontext
 
 go 1.26.0
 
