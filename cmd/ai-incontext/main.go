@@ -13,7 +13,6 @@ import (
 	"fmt"
 	"io"
 	"log"
-	"net"
 	"net/http"
 	"os"
 	"os/exec"
@@ -167,7 +166,7 @@ func daemonCommand() ([]string, error) {
 
 // ping asks a running daemon for its URL.
 func ping(sock string, typ string) (*protocol.PingResult, error) {
-	c, err := net.DialTimeout("unix", sock, time.Second)
+	c, err := protocol.DialSocket(sock, time.Second)
 	if err != nil {
 		return nil, err
 	}
@@ -306,6 +305,9 @@ func detachServe(sock, addr string, idle time.Duration) (*protocol.PingResult, e
 func serve(sock, addr string, idle time.Duration) error {
 	logger := log.New(os.Stderr, "ai-incontext serve: ", log.LstdFlags)
 	if err := os.MkdirAll(filepath.Dir(sock), 0o700); err != nil {
+		return err
+	}
+	if err := protocol.CheckSocketDir(filepath.Dir(sock)); err != nil {
 		return err
 	}
 	// Only one daemon per socket. Several bridges may start one at the same

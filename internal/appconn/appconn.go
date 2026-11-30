@@ -143,7 +143,7 @@ func (c *Client) Ensure(ctx context.Context) error {
 }
 
 func (c *Client) dial() (net.Conn, error) {
-	return net.DialTimeout("unix", c.opts.Socket, time.Second)
+	return protocol.DialSocket(c.opts.Socket, time.Second)
 }
 
 func (c *Client) startDaemon() {
