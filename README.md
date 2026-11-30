@@ -225,7 +225,8 @@ Copy [plugin/skills/spec-elaborate/](plugin/skills/spec-elaborate/) into
    your `CLAUDE.md`.
 2. Ask Claude to spec a change. The skill calls `spec_show`; the bridge starts
    the daemon if needed and Claude tells you the page URL
-   (`http://127.0.0.1:7878/w/<workspace>`).
+   (`http://127.0.0.1:7878/w/<workspace>?t=<key>`). The key keeps other
+   programs on the machine out; the first visit stores it in the browser.
 3. Each question arrives with its spec passage and code highlighted. Browse
    freely, then answer in the panel, choose "Decide later", go "Back to chat",
    or "Skip".
@@ -237,7 +238,9 @@ move it into `docs/specs/`. To write a new spec in the repository from the
 start, say so ("in the repo", "in docs/specs", or a path). An existing spec
 you name is edited where it is. Both skills work this way.
 
-`http://127.0.0.1:7878/` lists all sessions. Each Claude instance gets its own
+`http://127.0.0.1:7878/` lists all sessions. If the page asks for the access
+key, open the link Claude gave you, or run `ai-incontext serve`: it prints the
+link with the key. Each Claude instance gets its own
 workspace page; ended sessions stay readable, and `claude --resume` in the same
 directory within 2 hours takes the old workspace over.
 
@@ -261,7 +264,7 @@ directory within 2 hours takes the old workspace over.
 | `AI_INCONTEXT_DOC_PATHS` | | Comma-separated globs (relative to the project or absolute; `**` for any folders). When set, only matching files Claude writes can become the working document in ask mode. |
 | `AI_INCONTEXT_OPEN` | `pane` | `pane` asks Claude to open the viewer in the built-in browser of the Claude desktop app; when the user closed it, `ask` returns at once so Claude reopens it; without the pane, the default browser opens 10 seconds after a question arrives with no page open. `browser` always uses the default browser. `never` opens nothing. |
 | `AI_INCONTEXT_SOCKET` | see below | Socket path shared by bridge and daemon. |
-| `AI_INCONTEXT_ADDR` | `127.0.0.1:7878` | Daemon HTTP address. |
+| `AI_INCONTEXT_ADDR` | `127.0.0.1:7878` | Daemon HTTP address, loopback only. |
 | `AI_INCONTEXT_DAEMON` | | Command the bridge runs instead of `ai-incontext serve --detach` (for example `ai-incontext fakeapp`). |
 
 The socket is `$XDG_RUNTIME_DIR/ai-incontext.sock` or, on macOS,
