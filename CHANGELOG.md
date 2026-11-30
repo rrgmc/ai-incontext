@@ -14,6 +14,28 @@ release is tagged.
 
 See [changelog.d/](changelog.d/).
 
+## [1.11.0] - 2026-11-30
+
+### Security
+
+- On Windows, the plugin no longer runs a `go` program from the project folder
+  while looking for the `ai-incontext` binary. A cloned repository with a
+  `go.bat` could run it before.
+- The bridge opens only `http` addresses on this machine in the browser.
+- On Linux and macOS, the daemon refuses a socket folder another user could
+  control, and the bridge and the hook refuse a socket another user owns.
+- Documents and code are read only from regular files of at most 8 MiB, so a
+  reference to a pipe or a huge file no longer stalls the bridge or the daemon.
+- The viewer needs an access key. Without it, any program on the machine,
+  including other users' programs, could read the questions, specs and code the
+  viewer shows, and answer Claude's questions as you. The links Claude gives
+  you and the one `ai-incontext serve` prints carry the key, and the browser
+  keeps it after the first visit.
+- The viewer refuses to listen on, or answer, an address other than loopback,
+  even when `--addr` or `AI_INCONTEXT_ADDR` names one.
+- Other sites can no longer show the viewer in a frame, and a spec can no
+  longer load images from the web.
+
 ## [1.10.0] - 2026-11-30
 
 ### Changed
@@ -433,7 +455,8 @@ See [changelog.d/](changelog.d/).
 
 - The Changes tab stays on the file shown in the Spec tab.
 
-[Unreleased]: https://github.com/rrgmc/ai-incontext/compare/v1.10.0...HEAD
+[Unreleased]: https://github.com/rrgmc/ai-incontext/compare/v1.11.0...HEAD
+[1.11.0]: https://github.com/rrgmc/ai-incontext/compare/v1.10.0...v1.11.0
 [1.10.0]: https://github.com/rrgmc/ai-incontext/compare/v1.9.0...v1.10.0
 [1.9.0]: https://github.com/rrgmc/ai-incontext/compare/v1.8.1...v1.9.0
 [1.8.1]: https://github.com/rrgmc/ai-incontext/compare/v1.8.0...v1.8.1
