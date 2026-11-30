@@ -3,12 +3,12 @@ import { expect, mock, test } from 'claude-code/testing'
 import * as spec from '../hooks/spec'
 
 // The mod's own tools, as Claude Code lists them.
-const SPEC_SHOW = 'mcp__ai-contextview__spec_show'
-const FOCUS = 'mcp__ai-contextview__focus'
-const ASK = 'mcp__ai-contextview__ask'
-const ASK_WAIT = 'mcp__ai-contextview__ask_wait'
-const SPEC_DONE = 'mcp__ai-contextview__spec_done'
-const ASK_MODE = 'mcp__ai-contextview__ask_mode'
+const SPEC_SHOW = 'mcp__ai-incontext__spec_show'
+const FOCUS = 'mcp__ai-incontext__focus'
+const ASK = 'mcp__ai-incontext__ask'
+const ASK_WAIT = 'mcp__ai-incontext__ask_wait'
+const SPEC_DONE = 'mcp__ai-incontext__spec_done'
+const ASK_MODE = 'mcp__ai-incontext__ask_mode'
 
 const SPEC = `# Widget
 
@@ -90,10 +90,10 @@ const DIRS: Record<string, { name: string; kind: 'file' | 'dir' }[]> = {
 // The pane as the desktop docks it beside the chat; `columns` sets its width.
 function pane(surface: 'terminal' | 'desktop', columns: number) {
   return {
-    plugin: 'ai-contextview',
+    plugin: 'ai-incontext',
     surface,
     component: 'Pane',
-    requestId: 'ai-contextview',
+    requestId: 'ai-incontext',
     props: {
       title: 'Spec',
       isFocused: false,

@@ -1,21 +1,22 @@
-# ai-contextview
+# ai-incontext
 
-ai-contextview is a **front end for Claude's questions**. Each question appears
+ai-incontext is a **front end for Claude's questions**. Each question appears
 in a docked panel next to its context: the document passage it is about, with
 the passage highlighted, and the code at the right lines. You answer there,
 with everything in view, instead of in the chat.
 
-The "context" in the name is the context of each question: the documents
-and code it is about. ai-contextview does not show Claude's context window.
+The name means "questions in context": the context of a question is the
+documents and code it is about. ai-incontext does not show Claude's context
+window.
 
-- **Ask mode** sends every question of a session to ai-contextview. Run
-  `/ai-contextview:ask-mode` at the start of a session.
+- **Ask mode** sends every question of a session to ai-incontext. Run
+  `/ai-incontext:ask-mode` at the start of a session.
 - **Spec elaboration** builds on it. While Claude writes a spec with you, the
   viewer shows the spec all the time, follows each edit, and shows what
   changed since your answers.
 
 The viewer is a local web page served by a Go daemon. The MCP server and the
-daemon are one binary, `ai-contextview`. The plan and design are in [docs/](docs/README.md).
+daemon are one binary, `ai-incontext`. The plan and design are in [docs/](docs/README.md).
 
 ![A question about the retry policy: the spec passage is highlighted on the left, the question panel and the code it is about are on the right](docs/images/question.png)
 
@@ -32,75 +33,75 @@ The screenshots show the browser viewer with sample data.
 
 ## Install
 
-ai-contextview runs on Linux, macOS and Windows 10 or later. Install the binary
+ai-incontext runs on Linux, macOS and Windows 10 or later. Install the binary
 from the latest release:
 
 ```bash
-go install github.com/rrgmc/ai-contextview/cmd/ai-contextview@v1.9.0
+go install github.com/rrgmc/ai-incontext/cmd/ai-incontext@v1.9.0
 ```
 
 Releases are git tags such as `v1.9.0` (see the
-[tags](https://github.com/rrgmc/ai-contextview/tags)). To install another release,
+[tags](https://github.com/rrgmc/ai-incontext/tags)). To install another release,
 put its tag after the `@`.
 
 Each release on the
-[releases page](https://github.com/rrgmc/ai-contextview/releases) also has
+[releases page](https://github.com/rrgmc/ai-incontext/releases) also has
 prebuilt binaries for Linux, macOS and Windows.
 `@master` installs the newest commit
-instead. `ai-contextview version` prints the
-installed version. After an upgrade, run `ai-contextview serve --restart` so a
+instead. `ai-incontext version` prints the
+installed version. After an upgrade, run `ai-incontext serve --restart` so a
 running daemon switches to the new binary.
 
 Then install the Claude Code plugin. It registers the MCP server, the
-`spec-elaborate` skill and the `ai-contextview hook` (below) in one step:
+`spec-elaborate` skill and the `ai-incontext hook` (below) in one step:
 
 ```bash
-claude plugin marketplace add rrgmc/ai-contextview
+claude plugin marketplace add rrgmc/ai-incontext
 ```
 
 ```bash
-claude plugin install ai-contextview@ai-contextview
+claude plugin install ai-incontext@ai-incontext
 ```
 
 In a session the same works with `/plugin marketplace add …` and
-`/plugin install ai-contextview@ai-contextview`. In the desktop app, use **+** next to the
+`/plugin install ai-incontext@ai-incontext`. In the desktop app, use **+** next to the
 prompt, then **Add plugins**.
 
 The plugin finds the binary on the `PATH`, in `$GOBIN`, in `$(go env GOPATH)/bin`
-or in `~/go/bin`. Set `AI_CONTEXTVIEW_BIN` to use another path. The plugin's skill is
-named `ai-contextview:spec-elaborate`. On Windows, Claude Code runs the plugin's
-hook through Git Bash and starts its MCP server with `ai-contextview.cmd`, so `sh`
+or in `~/go/bin`. Set `AI_INCONTEXT_BIN` to use another path. The plugin's skill is
+named `ai-incontext:spec-elaborate`. On Windows, Claude Code runs the plugin's
+hook through Git Bash and starts its MCP server with `ai-incontext.cmd`, so `sh`
 need not be on the `PATH`.
 
-If you set ai-contextview up by hand before, remove the old pieces so they don't run
-twice: `claude mcp remove ai-contextview`, the `ai-contextview hook` entry in
+If you set ai-incontext up by hand before, remove the old pieces so they don't run
+twice: `claude mcp remove ai-incontext`, the `ai-incontext hook` entry in
 `~/.claude/settings.json`, and `~/.claude/skills/spec-elaborate`.
 
 Also raise the MCP tool timeout (see below); a plugin can't set it.
 
 ### The pane instead of the browser
 
-The plugin has a second skill, `ai-contextview:spec-elaborate-mod`. It runs the
+The plugin has a second skill, `ai-incontext:spec-elaborate-mod`. It runs the
 same workflow, but shows the spec, the code and the questions in a pane beside
 the chat instead of the browser page. The pane is a Claude Code mod in the
 plugin; it needs neither the binary nor the daemon. Ask for the pane (for
-example "spec this in the pane") or name the skill. `/contextview-pane` opens the
+example "spec this in the pane") or name the skill. `/incontext-pane` opens the
 pane again after you close it. See [docs/06-pane-mod.md](docs/06-pane-mod.md).
 
-### Ask mode: every question through ai-contextview
+### Ask mode: every question through ai-incontext
 
-To send every question of a session to ai-contextview, with or without a spec,
-run `/ai-contextview:ask-mode` at the start of the session. Claude then asks each
+To send every question of a session to ai-incontext, with or without a spec,
+run `/ai-incontext:ask-mode` at the start of the session. Claude then asks each
 question in the viewer, with the documents and code it is about, and the hook
-blocks the built-in question tool. `/ai-contextview:ask-mode off` turns it off.
+blocks the built-in question tool. `/ai-incontext:ask-mode off` turns it off.
 
-To stop using ai-contextview in a session at any time, run
-`/ai-contextview:ask-mode off` (or `/ai-contextview:spec-mode off`). Claude
+To stop using ai-incontext in a session at any time, run
+`/ai-incontext:ask-mode off` (or `/ai-incontext:spec-mode off`). Claude
 asks in the chat again, even while a spec from `spec-elaborate` is open, and
 the spec stays in the viewer. Turning ask mode on again, or starting another
 spec, ends this.
-`/ai-contextview:ask-mode-mod` does the same in the pane. To turn ask mode on for
-every session, set `AI_CONTEXTVIEW_ASK_MODE=always` (see the settings below).
+`/ai-incontext:ask-mode-mod` does the same in the pane. To turn ask mode on for
+every session, set `AI_INCONTEXT_ASK_MODE=always` (see the settings below).
 
 ### Away from the machine: questions in the chat
 
@@ -110,23 +111,23 @@ Remote Control. When a question waits 45 seconds and nobody uses the viewer
 page, Claude asks it in the chat instead, and so the next ones, until you use
 the viewer page again; the page shows "Questions in chat" meanwhile. To move
 the questions to the chat at once, stop the waiting question and run
-`/ai-contextview:ask-here`; `/ai-contextview:ask-here off` sends them back. Set
-`AI_CONTEXTVIEW_AWAY=wait` to keep questions in the viewer instead. The pane
+`/ai-incontext:ask-here`; `/ai-incontext:ask-here off` sends them back. Set
+`AI_INCONTEXT_AWAY=wait` to keep questions in the viewer instead. The pane
 (`-mod` skills) does not do this: from another device, run
-`/ai-contextview:ask-mode-mod off`.
+`/ai-incontext:ask-mode-mod off`.
 
 ### Spec mode: a spec from any skill
 
-`/ai-contextview:spec-mode` is ask mode that expects a spec. Run it before your
-own spec skill, a company's, or plain Claude: ai-contextview shows the spec as
+`/ai-incontext:spec-mode` is ask mode that expects a spec. Run it before your
+own spec skill, a company's, or plain Claude: ai-incontext shows the spec as
 soon as it is written, follows each edit, and marks what changed, as in a
 `spec-elaborate` session. Give the spec's path or a glob, for example
-`/ai-contextview:spec-mode docs/specs/**`, to say which file it is; without one,
-ai-contextview picks the written file that looks most like a spec.
-`/ai-contextview:spec-mode-mod` does the same in the pane.
+`/ai-incontext:spec-mode docs/specs/**`, to say which file it is; without one,
+ai-incontext picks the written file that looks most like a spec.
+`/ai-incontext:spec-mode-mod` does the same in the pane.
 
 In plain ask mode, the first markdown document Claude writes shows the same
-way. `AI_CONTEXTVIEW_DOC_PATHS` limits which files count.
+way. `AI_INCONTEXT_DOC_PATHS` limits which files count.
 
 A question's document can be any text file of the project: a markdown passage
 is highlighted by quote or by lines, and another file (YAML, JSON, SQL) shows
@@ -142,13 +143,13 @@ built-in browser after the first `spec_show`. The app may ask you to allow
 IDE), your default browser opens at the first question.
 
 To use your default browser in the desktop app too, set
-`AI_CONTEXTVIEW_OPEN=browser` in the `env` block of your Claude Code settings,
+`AI_INCONTEXT_OPEN=browser` in the `env` block of your Claude Code settings,
 or ask for it in the prompt:
 
 ```json
 {
   "env": {
-    "AI_CONTEXTVIEW_OPEN": "browser"
+    "AI_INCONTEXT_OPEN": "browser"
   }
 }
 ```
@@ -160,7 +161,7 @@ Without the plugin, the binary must be on the `PATH` that Claude Code sees.
 Register the MCP server for every project:
 
 ```bash
-claude mcp add --scope user ai-contextview -- ai-contextview mcp
+claude mcp add --scope user ai-incontext -- ai-incontext mcp
 ```
 
 Or per project, in `.mcp.json` (see [examples/mcp.example.json](examples/mcp.example.json)):
@@ -168,10 +169,10 @@ Or per project, in `.mcp.json` (see [examples/mcp.example.json](examples/mcp.exa
 ```json
 {
   "mcpServers": {
-    "ai-contextview": {
-      "command": "ai-contextview",
+    "ai-incontext": {
+      "command": "ai-incontext",
       "args": ["mcp"],
-      "env": { "AI_CONTEXTVIEW_ASK_WAIT": "600s" }
+      "env": { "AI_INCONTEXT_ASK_WAIT": "600s" }
     }
   }
 }
@@ -184,15 +185,15 @@ shell profile or in Claude Code's settings `env`:
 { "env": { "MCP_TOOL_TIMEOUT": "1800000" } }
 ```
 
-`AI_CONTEXTVIEW_ASK_WAIT` must stay **below** `MCP_TOOL_TIMEOUT`. Then a long wait
+`AI_INCONTEXT_ASK_WAIT` must stay **below** `MCP_TOOL_TIMEOUT`. Then a long wait
 ends with a `pending` result that Claude continues with `ask_wait`, instead of a
 timeout error.
 
 To keep Claude from falling back to its built-in question tool while a spec
 is open, and to show the documents Claude writes in ask mode, add the
-`ai-contextview hook` hooks to `~/.claude/settings.json`
+`ai-incontext hook` hooks to `~/.claude/settings.json`
 (see [examples/settings.example.json](examples/settings.example.json)). It blocks
-`AskUserQuestion` only in the Claude session that has a spec open in ai-contextview
+`AskUserQuestion` only in the Claude session that has a spec open in ai-incontext
 or is in ask mode, so other sessions are not affected. Don't deny
 `AskUserQuestion` globally.
 
@@ -201,14 +202,14 @@ or is in ask mode, so other sessions are not affected. Don't deny
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "^(AskUserQuestion|Skill|mcp__.*ai-contextview.*__.+)$",
-        "hooks": [{ "type": "command", "command": "ai-contextview hook" }]
+        "matcher": "^(AskUserQuestion|Skill|mcp__.*ai-incontext.*__.+)$",
+        "hooks": [{ "type": "command", "command": "ai-incontext hook" }]
       }
     ],
     "PostToolUse": [
       {
         "matcher": "Write|Edit|MultiEdit",
-        "hooks": [{ "type": "command", "command": "ai-contextview hook" }]
+        "hooks": [{ "type": "command", "command": "ai-incontext hook" }]
       }
     ]
   }
@@ -244,31 +245,31 @@ directory within 2 hours takes the old workspace over.
 
 | Command | What it does |
 |---|---|
-| `ai-contextview mcp` | The stdio MCP server. Claude Code starts one per instance. |
-| `ai-contextview serve` | The viewer daemon. `--detach` starts it in the background, `--restart` replaces a running one (or starts one) in the background, `--stop` stops it, `--addr` sets the address (default `127.0.0.1:7878`, the next 9 ports are tried), `--idle-exit 30m` exits when unused. |
-| `ai-contextview fakeapp` | A terminal stand-in for the daemon, for testing the MCP path. It refuses to start while a daemon runs. |
-| `ai-contextview hook` | Claude Code hook: blocks the built-in question tool only while this session has a spec open or is in ask mode; reports the markdown files Claude writes and the skills it starts, to pick the working document. |
-| `ai-contextview version` | Prints the version: the git tag (`v1.2.3`), a Go pseudo-version for a build between tags, with `+dirty` for uncommitted changes, or `devel` when the build has no version information. |
+| `ai-incontext mcp` | The stdio MCP server. Claude Code starts one per instance. |
+| `ai-incontext serve` | The viewer daemon. `--detach` starts it in the background, `--restart` replaces a running one (or starts one) in the background, `--stop` stops it, `--addr` sets the address (default `127.0.0.1:7878`, the next 9 ports are tried), `--idle-exit 30m` exits when unused. |
+| `ai-incontext fakeapp` | A terminal stand-in for the daemon, for testing the MCP path. It refuses to start while a daemon runs. |
+| `ai-incontext hook` | Claude Code hook: blocks the built-in question tool only while this session has a spec open or is in ask mode; reports the markdown files Claude writes and the skills it starts, to pick the working document. |
+| `ai-incontext version` | Prints the version: the git tag (`v1.2.3`), a Go pseudo-version for a build between tags, with `+dirty` for uncommitted changes, or `devel` when the build has no version information. |
 
 ## Environment
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `AI_CONTEXTVIEW_ASK_WAIT` | `10m` | How long `ask` blocks before returning `pending`. |
-| `AI_CONTEXTVIEW_ASK_MODE` | | `always` turns ask mode on for every session, in the viewer and in the pane. |
-| `AI_CONTEXTVIEW_AWAY` | `chat` | What happens when a question waits 45 seconds and nobody uses the viewer page: `chat` moves the questions to the chat until someone uses the page again; `wait` keeps them in the viewer and Claude says in the chat that they are waiting. |
-| `AI_CONTEXTVIEW_DOC_PATHS` | | Comma-separated globs (relative to the project or absolute; `**` for any folders). When set, only matching files Claude writes can become the working document in ask mode. |
-| `AI_CONTEXTVIEW_OPEN` | `pane` | `pane` asks Claude to open the viewer in the built-in browser of the Claude desktop app; when the user closed it, `ask` returns at once so Claude reopens it; without the pane, the default browser opens 10 seconds after a question arrives with no page open. `browser` always uses the default browser. `never` opens nothing. |
-| `AI_CONTEXTVIEW_SOCKET` | see below | Socket path shared by bridge and daemon. |
-| `AI_CONTEXTVIEW_ADDR` | `127.0.0.1:7878` | Daemon HTTP address. |
-| `AI_CONTEXTVIEW_DAEMON` | | Command the bridge runs instead of `ai-contextview serve --detach` (for example `ai-contextview fakeapp`). |
+| `AI_INCONTEXT_ASK_WAIT` | `10m` | How long `ask` blocks before returning `pending`. |
+| `AI_INCONTEXT_ASK_MODE` | | `always` turns ask mode on for every session, in the viewer and in the pane. |
+| `AI_INCONTEXT_AWAY` | `chat` | What happens when a question waits 45 seconds and nobody uses the viewer page: `chat` moves the questions to the chat until someone uses the page again; `wait` keeps them in the viewer and Claude says in the chat that they are waiting. |
+| `AI_INCONTEXT_DOC_PATHS` | | Comma-separated globs (relative to the project or absolute; `**` for any folders). When set, only matching files Claude writes can become the working document in ask mode. |
+| `AI_INCONTEXT_OPEN` | `pane` | `pane` asks Claude to open the viewer in the built-in browser of the Claude desktop app; when the user closed it, `ask` returns at once so Claude reopens it; without the pane, the default browser opens 10 seconds after a question arrives with no page open. `browser` always uses the default browser. `never` opens nothing. |
+| `AI_INCONTEXT_SOCKET` | see below | Socket path shared by bridge and daemon. |
+| `AI_INCONTEXT_ADDR` | `127.0.0.1:7878` | Daemon HTTP address. |
+| `AI_INCONTEXT_DAEMON` | | Command the bridge runs instead of `ai-incontext serve --detach` (for example `ai-incontext fakeapp`). |
 
-The socket is `$XDG_RUNTIME_DIR/ai-contextview.sock` or, on macOS,
-`~/Library/Caches/ai-contextview/ai-contextview.sock`, or, on Windows,
-`%LOCALAPPDATA%\ai-contextview\ai-contextview.sock`. The detached daemon logs to
-`ai-contextview.log` in the same cache directory.
+The socket is `$XDG_RUNTIME_DIR/ai-incontext.sock` or, on macOS,
+`~/Library/Caches/ai-incontext/ai-incontext.sock`, or, on Windows,
+`%LOCALAPPDATA%\ai-incontext\ai-incontext.sock`. The detached daemon logs to
+`ai-incontext.log` in the same cache directory.
 
-After upgrading, run `ai-contextview serve --restart` so the running daemon matches
+After upgrading, run `ai-incontext serve --restart` so the running daemon matches
 the new bridge.
 
 ## MCP tools
@@ -301,7 +302,7 @@ the sample spec and code in `internal/daemon/testdata/screenshots/`. After a
 change to the page, render them again:
 
 ```bash
-AI_CONTEXTVIEW_SCREENSHOTS=docs/images go test -run TestScreenshots ./internal/daemon/
+AI_INCONTEXT_SCREENSHOTS=docs/images go test -run TestScreenshots ./internal/daemon/
 ```
 
 Check the plugin with `claude plugin validate ./plugin` and the marketplace
@@ -320,7 +321,7 @@ implemented. Differences from the plan:
 - The daemon also answers `ping` and `shutdown` messages, used by
   `serve` for its single-instance check and `--restart`.
 
-The pane (`ai-contextview:spec-elaborate-mod`,
+The pane (`ai-incontext:spec-elaborate-mod`,
 [docs/06-pane-mod.md](docs/06-pane-mod.md)) is a prototype: its quote matching
 has no fuzzy stage, Go symbols are found by a regular expression, and its
 question form has no review step.

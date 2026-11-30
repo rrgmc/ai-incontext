@@ -9,7 +9,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/rrgmc/ai-contextview/internal/protocol"
+	"github.com/rrgmc/ai-incontext/internal/protocol"
 )
 
 type quoteFixture struct {

@@ -9,8 +9,8 @@ import (
 	"path/filepath"
 	"sync"
 
-	"github.com/rrgmc/ai-contextview/internal/protocol"
-	"github.com/rrgmc/ai-contextview/internal/specsrc"
+	"github.com/rrgmc/ai-incontext/internal/protocol"
+	"github.com/rrgmc/ai-incontext/internal/specsrc"
 )
 
 // Conn is one bridge connection. Its workspace is set by hello.

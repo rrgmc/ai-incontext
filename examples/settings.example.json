@@ -3,14 +3,14 @@
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "^(AskUserQuestion|Skill|mcp__.*ai-contextview.*__.+)$",
-        "hooks": [{ "type": "command", "command": "ai-contextview hook" }]
+        "matcher": "^(AskUserQuestion|Skill|mcp__.*ai-incontext.*__.+)$",
+        "hooks": [{ "type": "command", "command": "ai-incontext hook" }]
       }
     ],
     "PostToolUse": [
       {
         "matcher": "Write|Edit|MultiEdit",
-        "hooks": [{ "type": "command", "command": "ai-contextview hook" }]
+        "hooks": [{ "type": "command", "command": "ai-incontext hook" }]
       }
     ]
   }

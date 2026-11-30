@@ -125,7 +125,7 @@ See [changelog.d/](changelog.d/).
 ### Changed
 
 - The project is now called ai-contextview. The binary, the Go module
-  (`github.com/rrgmc/ai-contextview`), the Claude Code plugin and
+  (`github.com/rrgmc/ai-incontext`), the Claude Code plugin and
   marketplace, the MCP tool names, the environment variables
   (`AI_CONTEXTVIEW_*`), the `/contextview-pane` command and the socket and
   cache folders use this name.
@@ -417,35 +417,35 @@ See [changelog.d/](changelog.d/).
 
 - The Changes tab stays on the file shown in the Spec tab.
 
-[Unreleased]: https://github.com/rrgmc/ai-contextview/compare/v1.9.0...HEAD
-[1.9.0]: https://github.com/rrgmc/ai-contextview/compare/v1.8.1...v1.9.0
-[1.8.1]: https://github.com/rrgmc/ai-contextview/compare/v1.8.0...v1.8.1
-[1.8.0]: https://github.com/rrgmc/ai-contextview/compare/v1.7.0...v1.8.0
-[1.7.0]: https://github.com/rrgmc/ai-contextview/compare/v1.6.0...v1.7.0
-[1.6.0]: https://github.com/rrgmc/ai-contextview/compare/v1.5.5...v1.6.0
-[1.5.5]: https://github.com/rrgmc/ai-contextview/compare/v1.5.4...v1.5.5
-[1.5.4]: https://github.com/rrgmc/ai-contextview/compare/v1.5.3...v1.5.4
-[1.5.3]: https://github.com/rrgmc/ai-contextview/compare/v1.5.2...v1.5.3
-[1.5.2]: https://github.com/rrgmc/ai-contextview/compare/v1.5.1...v1.5.2
-[1.5.1]: https://github.com/rrgmc/ai-contextview/compare/v1.5.0...v1.5.1
-[1.5.0]: https://github.com/rrgmc/ai-contextview/compare/v1.4.5...v1.5.0
-[1.4.5]: https://github.com/rrgmc/ai-contextview/compare/v1.4.4...v1.4.5
-[1.4.4]: https://github.com/rrgmc/ai-contextview/compare/v1.4.3...v1.4.4
-[1.4.3]: https://github.com/rrgmc/ai-contextview/compare/v1.4.2...v1.4.3
-[1.4.2]: https://github.com/rrgmc/ai-contextview/compare/v1.4.1...v1.4.2
-[1.4.1]: https://github.com/rrgmc/ai-contextview/compare/v1.4.0...v1.4.1
-[1.4.0]: https://github.com/rrgmc/ai-contextview/compare/v1.3.5...v1.4.0
-[1.3.5]: https://github.com/rrgmc/ai-contextview/compare/v1.3.4...v1.3.5
-[1.3.4]: https://github.com/rrgmc/ai-contextview/compare/v1.3.3...v1.3.4
-[1.3.3]: https://github.com/rrgmc/ai-contextview/compare/v1.3.2...v1.3.3
-[1.3.2]: https://github.com/rrgmc/ai-contextview/compare/v1.3.1...v1.3.2
-[1.3.1]: https://github.com/rrgmc/ai-contextview/compare/v1.3.0...v1.3.1
-[1.3.0]: https://github.com/rrgmc/ai-contextview/compare/v1.2.0...v1.3.0
-[1.2.0]: https://github.com/rrgmc/ai-contextview/compare/v1.1.0...v1.2.0
-[1.1.0]: https://github.com/rrgmc/ai-contextview/compare/v1.0.0...v1.1.0
-[1.0.0]: https://github.com/rrgmc/ai-contextview/compare/v0.9.0...v1.0.0
-[0.9.0]: https://github.com/rrgmc/ai-contextview/compare/v0.8.0...v0.9.0
-[0.8.0]: https://github.com/rrgmc/ai-contextview/compare/v0.7.0...v0.8.0
-[0.7.0]: https://github.com/rrgmc/ai-contextview/compare/v0.6.0...v0.7.0
-[0.6.0]: https://github.com/rrgmc/ai-contextview/compare/v0.5.0...v0.6.0
-[0.5.0]: https://github.com/rrgmc/ai-contextview/releases/tag/v0.5.0
+[Unreleased]: https://github.com/rrgmc/ai-incontext/compare/v1.9.0...HEAD
+[1.9.0]: https://github.com/rrgmc/ai-incontext/compare/v1.8.1...v1.9.0
+[1.8.1]: https://github.com/rrgmc/ai-incontext/compare/v1.8.0...v1.8.1
+[1.8.0]: https://github.com/rrgmc/ai-incontext/compare/v1.7.0...v1.8.0
+[1.7.0]: https://github.com/rrgmc/ai-incontext/compare/v1.6.0...v1.7.0
+[1.6.0]: https://github.com/rrgmc/ai-incontext/compare/v1.5.5...v1.6.0
+[1.5.5]: https://github.com/rrgmc/ai-incontext/compare/v1.5.4...v1.5.5
+[1.5.4]: https://github.com/rrgmc/ai-incontext/compare/v1.5.3...v1.5.4
+[1.5.3]: https://github.com/rrgmc/ai-incontext/compare/v1.5.2...v1.5.3
+[1.5.2]: https://github.com/rrgmc/ai-incontext/compare/v1.5.1...v1.5.2
+[1.5.1]: https://github.com/rrgmc/ai-incontext/compare/v1.5.0...v1.5.1
+[1.5.0]: https://github.com/rrgmc/ai-incontext/compare/v1.4.5...v1.5.0
+[1.4.5]: https://github.com/rrgmc/ai-incontext/compare/v1.4.4...v1.4.5
+[1.4.4]: https://github.com/rrgmc/ai-incontext/compare/v1.4.3...v1.4.4
+[1.4.3]: https://github.com/rrgmc/ai-incontext/compare/v1.4.2...v1.4.3
+[1.4.2]: https://github.com/rrgmc/ai-incontext/compare/v1.4.1...v1.4.2
+[1.4.1]: https://github.com/rrgmc/ai-incontext/compare/v1.4.0...v1.4.1
+[1.4.0]: https://github.com/rrgmc/ai-incontext/compare/v1.3.5...v1.4.0
+[1.3.5]: https://github.com/rrgmc/ai-incontext/compare/v1.3.4...v1.3.5
+[1.3.4]: https://github.com/rrgmc/ai-incontext/compare/v1.3.3...v1.3.4
+[1.3.3]: https://github.com/rrgmc/ai-incontext/compare/v1.3.2...v1.3.3
+[1.3.2]: https://github.com/rrgmc/ai-incontext/compare/v1.3.1...v1.3.2
+[1.3.1]: https://github.com/rrgmc/ai-incontext/compare/v1.3.0...v1.3.1
+[1.3.0]: https://github.com/rrgmc/ai-incontext/compare/v1.2.0...v1.3.0
+[1.2.0]: https://github.com/rrgmc/ai-incontext/compare/v1.1.0...v1.2.0
+[1.1.0]: https://github.com/rrgmc/ai-incontext/compare/v1.0.0...v1.1.0
+[1.0.0]: https://github.com/rrgmc/ai-incontext/compare/v0.9.0...v1.0.0
+[0.9.0]: https://github.com/rrgmc/ai-incontext/compare/v0.8.0...v0.9.0
+[0.8.0]: https://github.com/rrgmc/ai-incontext/compare/v0.7.0...v0.8.0
+[0.7.0]: https://github.com/rrgmc/ai-incontext/compare/v0.6.0...v0.7.0
+[0.6.0]: https://github.com/rrgmc/ai-incontext/compare/v0.5.0...v0.6.0
+[0.5.0]: https://github.com/rrgmc/ai-incontext/releases/tag/v0.5.0

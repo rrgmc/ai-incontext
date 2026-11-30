@@ -19,7 +19,7 @@ import (
 
 	"golang.org/x/tools/go/packages"
 
-	"github.com/rrgmc/ai-contextview/internal/protocol"
+	"github.com/rrgmc/ai-incontext/internal/protocol"
 )
 
 // Resolver resolves code refs.

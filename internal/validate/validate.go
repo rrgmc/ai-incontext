@@ -10,7 +10,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/rrgmc/ai-contextview/internal/protocol"
+	"github.com/rrgmc/ai-incontext/internal/protocol"
 )
 
 // Limits from the protocol.

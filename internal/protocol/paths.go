@@ -7,17 +7,17 @@ import (
 	"runtime"
 )
 
-// SocketPath returns the daemon socket path: $AI_CONTEXTVIEW_SOCKET, else
-// $XDG_RUNTIME_DIR/ai-contextview.sock, else ~/Library/Caches/ai-contextview/ai-contextview.sock
+// SocketPath returns the daemon socket path: $AI_INCONTEXT_SOCKET, else
+// $XDG_RUNTIME_DIR/ai-incontext.sock, else ~/Library/Caches/ai-incontext/ai-incontext.sock
 // on macOS, else a per-user file in the temp directory.
 func SocketPath() string {
-	if p := os.Getenv("AI_CONTEXTVIEW_SOCKET"); p != "" {
+	if p := os.Getenv("AI_INCONTEXT_SOCKET"); p != "" {
 		return p
 	}
 	if d := os.Getenv("XDG_RUNTIME_DIR"); d != "" {
-		return filepath.Join(d, "ai-contextview.sock")
+		return filepath.Join(d, "ai-incontext.sock")
 	}
-	return filepath.Join(StateDir(), "ai-contextview.sock")
+	return filepath.Join(StateDir(), "ai-incontext.sock")
 }
 
 // StateDir is where the daemon keeps its socket (when no runtime dir is set)
@@ -25,11 +25,11 @@ func SocketPath() string {
 func StateDir() string {
 	if runtime.GOOS == "darwin" {
 		if home, err := os.UserHomeDir(); err == nil {
-			return filepath.Join(home, "Library", "Caches", "ai-contextview")
+			return filepath.Join(home, "Library", "Caches", "ai-incontext")
 		}
 	}
 	if d, err := os.UserCacheDir(); err == nil {
-		return filepath.Join(d, "ai-contextview")
+		return filepath.Join(d, "ai-incontext")
 	}
-	return filepath.Join(os.TempDir(), fmt.Sprintf("ai-contextview-%d", os.Getuid()))
+	return filepath.Join(os.TempDir(), fmt.Sprintf("ai-incontext-%d", os.Getuid()))
 }

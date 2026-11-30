@@ -1,7 +1,7 @@
 {
   "mcpServers": {
-    "ai-contextview": {
-      "command": "${CLAUDE_PLUGIN_ROOT}/scripts/ai-contextview",
+    "ai-incontext": {
+      "command": "${CLAUDE_PLUGIN_ROOT}/scripts/ai-incontext",
       "args": ["mcp"]
     }
   }

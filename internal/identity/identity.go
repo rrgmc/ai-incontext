@@ -7,7 +7,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/rrgmc/ai-contextview/internal/resolve"
+	"github.com/rrgmc/ai-incontext/internal/resolve"
 )
 
 // Identity describes one Claude instance.

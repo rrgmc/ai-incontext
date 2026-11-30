@@ -101,7 +101,7 @@ type AskModeOutput struct {
 }
 
 // OffNext is AskModeOutput.Next when ask mode is turned off.
-const OffNext = "ai-contextview is off for this session. Ask every question in the chat or with the built-in question tool from now on, not with the ask tool, even while a spec is open. The spec stays in the viewer."
+const OffNext = "ai-incontext is off for this session. Ask every question in the chat or with the built-in question tool from now on, not with the ask tool, even while a spec is open. The spec stays in the viewer."
 
 // AskHereInput is the input of ask_here.
 type AskHereInput struct {

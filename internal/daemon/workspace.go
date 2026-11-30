@@ -7,9 +7,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/rrgmc/ai-contextview/internal/protocol"
-	"github.com/rrgmc/ai-contextview/internal/render"
-	"github.com/rrgmc/ai-contextview/internal/specsrc"
+	"github.com/rrgmc/ai-incontext/internal/protocol"
+	"github.com/rrgmc/ai-incontext/internal/render"
+	"github.com/rrgmc/ai-incontext/internal/specsrc"
 )
 
 const (
@@ -101,7 +101,7 @@ type Workspace struct {
 	// Done is set by spec_done: the spec is finished. A later ask clears it.
 	Done *DoneState
 	// AskMode is set by ask_mode: every question of the session goes
-	// through ai-contextview, with or without a spec.
+	// through ai-incontext, with or without a spec.
 	AskMode bool
 	// Released is set when ask mode is turned off: the session asks in the
 	// chat again, so an open spec no longer blocks the built-in question
