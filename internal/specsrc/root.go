@@ -178,7 +178,7 @@ func ListMarkdown(dir string) ([]string, error) {
 }
 
 func loadArtifact(dir, rel string) (protocol.Artifact, error) {
-	data, err := os.ReadFile(filepath.Join(dir, rel))
+	data, err := ReadFile(filepath.Join(dir, rel))
 	if err != nil {
 		return protocol.Artifact{}, errf(protocol.CodeFileNotFound, "cannot read %s: %v", rel, err)
 	}
@@ -224,7 +224,7 @@ func InferKind(rel, frontmatter string) protocol.ArtifactKind {
 
 // ReadPrepared reads a markdown file and blanks its frontmatter.
 func ReadPrepared(abs string) ([]byte, error) {
-	data, err := os.ReadFile(abs)
+	data, err := ReadFile(abs)
 	if err != nil {
 		return nil, err
 	}

@@ -646,7 +646,7 @@ func (d *Daemon) refresh(id string) {
 			continue
 		}
 		t.mtime, t.size = st.ModTime(), st.Size()
-		if src, err := os.ReadFile(t.Path); err == nil {
+		if src, err := specsrc.ReadFile(t.Path); err == nil {
 			n := render.LineCount(src)
 			if t.Lines != 0 && n != t.Lines {
 				t.Stale = true

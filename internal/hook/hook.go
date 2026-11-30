@@ -20,7 +20,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
-	"net"
 	"os"
 	"path/filepath"
 	"strings"
@@ -219,7 +218,7 @@ func query(socket string, pids []int, cwd string) (*protocol.ActiveResult, error
 // An error reply (an older daemon that does not know the message) leaves
 // res as it is.
 func request(socket, typ string, body, res any) error {
-	c, err := net.DialTimeout("unix", socket, timeout)
+	c, err := protocol.DialSocket(socket, timeout)
 	if err != nil {
 		return err
 	}
