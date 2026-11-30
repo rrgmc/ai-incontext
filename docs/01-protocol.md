@@ -401,7 +401,7 @@ asks with `cwd` and uses the answer.
 
 | type | body |
 |---|---|
-| `hello_ack` | `{daemon_version, url, adopted_from?: ws}` (`url` is the workspace page, e.g. `http://127.0.0.1:7878/w/ws_A`) |
+| `hello_ack` | `{daemon_version, url, adopted_from?: ws}` (`url` is the workspace page with the access key, e.g. `http://127.0.0.1:7878/w/ws_A?t=<key>`; 03-app-web.md) |
 | `result` | `{…}` (reply to `re`) |
 | `error` | `{code, message}` (reply to `re`) |
 | `ask_shown` | `{qs_id, viewers: int, hidden?: int, matches: [{id, doc: int, match}]}` (`doc` indexes the question's `docs`; `viewers` is the number of open browser pages, `hidden` how many of them are hidden) |

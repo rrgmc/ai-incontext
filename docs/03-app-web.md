@@ -56,20 +56,37 @@ internal/
   the lock when the process ends, even on `kill -9`.
 - `--restart` asks the running daemon to exit (a `shutdown` message on the
   socket, only accepted from the same uid), then starts.
-- HTTP listens on `127.0.0.1:7878` by default (`--addr` / `$AI_INCONTEXT_ADDR`). If
-  the port is taken, try the next 9 ports. The chosen URL is returned to bridges
-  in `hello_ack.url`.
+- HTTP listens on `127.0.0.1:7878` by default (`--addr` / `$AI_INCONTEXT_ADDR`). A
+  non-loopback address is refused. If the port is taken, try the next 9 ports.
+  The chosen URL, with the access key, is returned to bridges in
+  `hello_ack.url`.
 - **Idle exit** (optional, default off): exit after 30 min with no bridges and no
   browser pages.
 
 ## Local security
 
-The daemon binds to loopback only, but any local web page can still try to talk
-to it. Keep it cheap and strict:
+The daemon binds to loopback only, but any local web page, and any local
+process (another user, a sandbox, a container sharing the loopback), can still
+try to talk to it. An answer reaches Claude as the user's own words, so keep it
+strict:
+- Listen on a loopback address only, and reject connections from any other
+  address.
 - Reject requests whose `Host` isn't `127.0.0.1:<port>` or `localhost:<port>`
   (blocks DNS rebinding).
 - For POSTs, require `Origin` to be the daemon's own origin (blocks CSRF from
   other sites).
+- **Access key.** Every request except `/static/` needs a random key (32
+  bytes, kept in `<socket>.token`, mode 0600, so it survives a restart). The
+  URLs the daemon hands out (`hello_ack.url`, the `ping` result, the hook's
+  `active` result, the line `serve` prints) carry it as `?t=<key>`. The first
+  visit stores it as an `HttpOnly`, `SameSite=Strict` cookie named
+  `ai-incontext-<port>` and redirects to the same URL without it. A request
+  without the key gets `401`; a page request gets a page that says where to
+  find the link.
+- `Content-Security-Policy` allows only the page's own scripts, styles and
+  images (and `data:` images), with `frame-ancestors 'none'` and
+  `X-Frame-Options: DENY`: a spec cannot load remote images (which could carry
+  data out), and no other site can frame the viewer to steal a click.
 - No CORS headers. Nothing is ever served to other origins.
 
 ## Workspace lifecycle
@@ -339,6 +356,6 @@ The daemon never steals focus beyond that.
 - `render/highlight`: quotes inside bold/code/links, across a line break, across
   two paragraphs; `heading` fallback. Golden HTML files.
 - `render/markdown`: section index, change detection across two versions.
-- `web`: `httptest` for routes, Host/Origin rejection, first-answer-wins `409`,
+- `web`: `httptest` for routes, Host/Origin rejection, the access key, first-answer-wins `409`,
   SSE initial state on connect.
 - Manual: the end-to-end script in 05.

@@ -16,11 +16,15 @@ import (
 	"github.com/rrgmc/ai-incontext/internal/specsrc"
 )
 
-// ListenHTTP listens on addr, trying the next 9 ports when it is taken.
+// ListenHTTP listens on addr, trying the next 9 ports when it is taken. addr
+// must be a loopback address: the viewer is for this machine only.
 func ListenHTTP(addr string) (net.Listener, error) {
 	host, portStr, err := net.SplitHostPort(addr)
 	if err != nil {
 		return nil, err
+	}
+	if !isLoopbackHost(host) {
+		return nil, fmt.Errorf("HTTP address %s is not a loopback address (127.0.0.1, ::1 or localhost)", addr)
 	}
 	port, err := strconv.Atoi(portStr)
 	if err != nil {
@@ -65,13 +69,26 @@ func (d *Daemon) Handler() http.Handler {
 
 var chromaCSS = render.CodeCSS()
 
-// guard rejects foreign Host headers (DNS rebinding) and POSTs from other
-// origins (CSRF). No CORS headers are ever sent.
+// contentSecurityPolicy keeps the page to its own scripts, styles and
+// images: a spec cannot load remote images (which could carry data out), and
+// no other site may frame the viewer (clickjacking an answer). Inline styles
+// stay allowed: Chroma and the page set some.
+const contentSecurityPolicy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; " +
+	"img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; " +
+	"form-action 'self'; frame-ancestors 'none'"
+
+// guard rejects connections from other machines, foreign Host headers (DNS
+// rebinding), POSTs from other origins (CSRF) and requests without the
+// access key (other local processes). No CORS headers are ever sent.
 func (d *Daemon) guard(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		d.mu.Lock()
-		base := d.BaseURL
+		base, token := d.BaseURL, d.token
 		d.mu.Unlock()
+		if host, _, err := net.SplitHostPort(r.RemoteAddr); err != nil || !isLoopbackHost(host) {
+			http.Error(w, "forbidden address", http.StatusForbidden)
+			return
+		}
 		_, port, _ := net.SplitHostPort(strings.TrimPrefix(base, "http://"))
 		okHost := r.Host == "127.0.0.1:"+port || r.Host == "localhost:"+port
 		if !okHost {
@@ -85,10 +102,54 @@ func (d *Daemon) guard(next http.Handler) http.Handler {
 				return
 			}
 		}
-		w.Header().Set("X-Content-Type-Options", "nosniff")
-		w.Header().Set("Referrer-Policy", "no-referrer")
+		h := w.Header()
+		h.Set("X-Content-Type-Options", "nosniff")
+		h.Set("Referrer-Policy", "no-referrer")
+		h.Set("X-Frame-Options", "DENY")
+		h.Set("Content-Security-Policy", contentSecurityPolicy)
+
+		cookie := CookieName(port)
+		q := r.URL.Query()
+		if t := q.Get(tokenParam); t != "" && (r.Method == http.MethodGet || r.Method == http.MethodHead) {
+			// The entry URL: keep the key as a cookie, and take it out of
+			// the address bar and history.
+			if !sameToken(t, token) {
+				denied(w, r)
+				return
+			}
+			http.SetCookie(w, &http.Cookie{Name: cookie, Value: token, Path: "/", MaxAge: cookieMaxAge,
+				HttpOnly: true, SameSite: http.SameSiteStrictMode})
+			q.Del(tokenParam)
+			u := *r.URL
+			u.RawQuery = q.Encode()
+			h.Set("Cache-Control", "no-store")
+			http.Redirect(w, r, u.RequestURI(), http.StatusSeeOther)
+			return
+		}
+		if c, err := r.Cookie(cookie); err != nil || !sameToken(c.Value, token) {
+			// The page's own styles, scripts and icons are no secret.
+			if (r.Method == http.MethodGet || r.Method == http.MethodHead) && strings.HasPrefix(r.URL.Path, "/static/") {
+				next.ServeHTTP(w, r)
+				return
+			}
+			denied(w, r)
+			return
+		}
 		next.ServeHTTP(w, r)
 	})
+}
+
+// denied answers a request without a valid access key: for a page load, a
+// page that says where to get the link; for the rest, a plain 401.
+func denied(w http.ResponseWriter, r *http.Request) {
+	page := r.URL.Path == "/" || (strings.HasPrefix(r.URL.Path, "/w/") && strings.Count(r.URL.Path, "/") == 2)
+	if r.Method == http.MethodGet && page {
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		w.WriteHeader(http.StatusUnauthorized)
+		_, _ = w.Write([]byte(authPage))
+		return
+	}
+	http.Error(w, "missing or wrong access key", http.StatusUnauthorized)
 }
 
 func (d *Daemon) handleIndex(w http.ResponseWriter, _ *http.Request) {

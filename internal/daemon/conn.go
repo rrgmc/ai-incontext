@@ -141,7 +141,7 @@ func (d *Daemon) dispatch(c *Conn, env protocol.Envelope) bool {
 	switch env.Type {
 	case protocol.TypePing:
 		d.mu.Lock()
-		url := d.BaseURL
+		url := d.entryURL("/")
 		d.mu.Unlock()
 		c.send(protocol.TypeResult, env.ID, &protocol.PingResult{DaemonVersion: d.Version, URL: url, PID: os.Getpid()})
 		return true

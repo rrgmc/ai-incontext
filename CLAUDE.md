@@ -136,8 +136,9 @@ go install ./cmd/ai-incontext && ai-incontext serve --restart
   `spec_show`, the pending `ask` and the last `spec_done`.
 - One daemon per socket: `serve` takes an exclusive lock on `<socket>.lock`
   before it listens.
-- HTTP accepts loopback only, checks the `Host` header, checks `Origin` on
-  POSTs and sends no CORS headers. Keep it that way.
+- HTTP listens on and accepts loopback only, checks the `Host` header, checks
+  `Origin` on POSTs, needs the access key (`internal/daemon/auth.go`), sends
+  a strict CSP and no CORS headers. Keep it that way.
 - The environment variables (`AI_INCONTEXT_SOCKET`, `AI_INCONTEXT_ADDR`,
   `AI_INCONTEXT_ASK_MODE`, `AI_INCONTEXT_DOC_PATHS`,
   `AI_INCONTEXT_ASK_WAIT`, `AI_INCONTEXT_OPEN`, `AI_INCONTEXT_AWAY`, `AI_INCONTEXT_DAEMON`) are listed in the

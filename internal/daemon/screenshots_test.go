@@ -50,7 +50,7 @@ func TestScreenshots(t *testing.T) {
 	ctx := newBrowser(t)
 	run(t, ctx,
 		chromedp.EmulateViewport(1440, 900, chromedp.EmulateScale(2)),
-		chromedp.Navigate(h.http.URL+"/w/ws_orders"),
+		chromedp.Navigate(h.d.EntryURL("/w/ws_orders")),
 		chromedp.WaitVisible(q1Section+` .qtext`),
 		chromedp.WaitVisible(`#doc mark.q.active`),
 		chromedp.Sleep(500*time.Millisecond),

@@ -323,6 +323,12 @@ func serve(sock, addr string, idle time.Duration) error {
 
 	d := daemon.New(version)
 	d.Logf = logger.Printf
+	// The access key outlives a restart, so open pages keep working.
+	token, err := daemon.LoadToken(daemon.TokenPath(sock))
+	if err != nil {
+		return err
+	}
+	d.SetToken(token)
 
 	hln, err := daemon.ListenHTTP(addr)
 	if err != nil {
@@ -350,7 +356,7 @@ func serve(sock, addr string, idle time.Duration) error {
 		}
 	}()
 	logger.Printf("ai-incontext %s listening on %s (socket %s)", version, d.BaseURL, sock)
-	fmt.Println(d.BaseURL)
+	fmt.Println(d.EntryURL("/"))
 
 	sigs := make(chan os.Signal, 1)
 	signal.Notify(sigs, os.Interrupt, syscall.SIGTERM)

@@ -307,7 +307,7 @@ already answered in the ADRs.
 | Built-in question tool used anyway | Questions bypass the UI | `ai-incontext hook` blocks it while a spec is open; skill rule |
 | Question arrives with no page open | User doesn't notice | `viewers: 0` → `ask` returns so Claude reopens the pane, else the bridge opens the URL; browser notification |
 | Splitting goldmark text nodes is fiddly (ranges across inline nodes, entities) | Highlight lands wrong | Golden HTML tests from the quote fixtures; fall back to highlighting the containing block when a split isn't clean |
-| Another local web page talks to the daemon | Forged answers | Loopback only; Host check (DNS rebinding); Origin check on POSTs; no CORS |
+| Another local web page or process talks to the daemon | Forged answers, leaked specs and code | Loopback only (listen and peer address); Host check (DNS rebinding); Origin check on POSTs; access key as a cookie; CSP with `frame-ancestors 'none'`; no CORS |
 | Port 7878 taken | Daemon fails to start | Try the next 9 ports; URL comes back in `hello_ack` |
 | `go/packages` slow on big modules | Slow `ask` | Per-package cache with mtime invalidation; load only the package containing the file, not `./...` |
 | Atomic saves drop fsnotify watches | Spec stops updating | Watch the directory, not the file; also poll the mtime every 2s as a safety net |

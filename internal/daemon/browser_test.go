@@ -133,7 +133,7 @@ func TestBrowserAnswerFlow(t *testing.T) {
 	ctx := newBrowser(t)
 
 	run(t, ctx,
-		chromedp.Navigate(h.http.URL+"/w/ws_A"),
+		chromedp.Navigate(h.d.EntryURL("/w/ws_A")),
 		chromedp.WaitVisible(q1Section+` .qtext`),
 		// The quote is highlighted and the recommended option is marked.
 		chromedp.WaitVisible(`#doc mark.q.active`),
@@ -191,7 +191,7 @@ func TestBrowserDecideLater(t *testing.T) {
 	ctx := newBrowser(t)
 
 	run(t, ctx,
-		chromedp.Navigate(h.http.URL+"/w/ws_A"),
+		chromedp.Navigate(h.d.EntryURL("/w/ws_A")),
 		chromedp.WaitVisible(q1Section+` .qtext`),
 		// Select with the radio circle, then Decide later clears it.
 		chromedp.Click(q1Section+` input[value="Yes"]`),
@@ -219,7 +219,7 @@ func TestBrowserSendIncomplete(t *testing.T) {
 	ctx := newBrowser(t)
 
 	run(t, ctx,
-		chromedp.Navigate(h.http.URL+"/w/ws_A"),
+		chromedp.Navigate(h.d.EntryURL("/w/ws_A")),
 		chromedp.WaitVisible(q1Section+` .qtext`),
 		chromedp.Click(`button[data-action="answer"]`),
 		chromedp.WaitVisible(`.qs-hint`),
@@ -236,7 +236,7 @@ func TestBrowserDone(t *testing.T) {
 	ctx := newBrowser(t)
 
 	run(t, ctx,
-		chromedp.Navigate(h.http.URL+"/w/ws_A"),
+		chromedp.Navigate(h.d.EntryURL("/w/ws_A")),
 		chromedp.WaitVisible(`#doc mark.q.active`),
 	)
 	b.req(protocol.TypeDone, &protocol.Done{Summary: "**Decided**\n\n- cap 30s\n\n**Still open**\n\n- none\n"})
@@ -261,7 +261,7 @@ func TestBrowserNoDocument(t *testing.T) {
 	ctx := newBrowser(t)
 
 	run(t, ctx,
-		chromedp.Navigate(h.http.URL+"/w/ws_A"),
+		chromedp.Navigate(h.d.EntryURL("/w/ws_A")),
 		chromedp.WaitVisible(q1Section+` .qtext`),
 	)
 	// The first question has a document: no pill, no note.
@@ -290,7 +290,7 @@ func TestBrowserHidesEmptyCodePane(t *testing.T) {
 
 	// The first question has code: the pane shows.
 	run(t, ctx,
-		chromedp.Navigate(h.http.URL+"/w/ws_A"),
+		chromedp.Navigate(h.d.EntryURL("/w/ws_A")),
 		chromedp.WaitVisible(`.code-pane .line.hl`),
 	)
 	assert.True(t, eval[bool](t, ctx, codeShown))
@@ -323,7 +323,7 @@ func TestBrowserDocLines(t *testing.T) {
 
 	run(t, ctx,
 		chromedp.EmulateViewport(1600, 900),
-		chromedp.Navigate(h.http.URL+"/w/ws_A"),
+		chromedp.Navigate(h.d.EntryURL("/w/ws_A")),
 		chromedp.WaitVisible(`#doc mark.q.active`),
 		chromedp.WaitVisible(`#doc-lines`),
 	)
@@ -349,7 +349,7 @@ func TestBrowserReportsUse(t *testing.T) {
 	h, _ := twoQuestions(t)
 	ctx := newBrowser(t)
 	run(t, ctx,
-		chromedp.Navigate(h.http.URL+"/w/ws_A"),
+		chromedp.Navigate(h.d.EntryURL("/w/ws_A")),
 		chromedp.WaitVisible(q1Section+` .qtext`),
 	)
 	total, hidden := h.d.hub.Counts("ws_A")
@@ -378,7 +378,7 @@ func TestBrowserZoomDoc(t *testing.T) {
 	}
 	run(t, ctx,
 		chromedp.EmulateViewport(1400, 900),
-		chromedp.Navigate(h.http.URL+"/w/ws_A"),
+		chromedp.Navigate(h.d.EntryURL("/w/ws_A")),
 		chromedp.WaitVisible(q1Section+` .qtext`),
 	)
 	require.True(t, panelShown())

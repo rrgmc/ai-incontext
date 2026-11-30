@@ -130,10 +130,11 @@ func TestEndToEnd(t *testing.T) {
 	go func() {
 		deadline := time.Now().Add(5 * time.Second)
 		for time.Now().Before(deadline) {
-			req, _ := http.NewRequest(http.MethodPost, srv.URL+"/w/ws_e2e/qs/"+pendingQS(t, srv.URL)+"/answer",
+			req, _ := http.NewRequest(http.MethodPost, srv.URL+"/w/ws_e2e/qs/"+pendingQS(t, srv.URL, d.AuthCookie())+"/answer",
 				strings.NewReader(url.Values{"sel.q1": {"Keep growing"}, "notes.q1": {"cap resets daily"}}.Encode()))
 			req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 			req.Header.Set("Origin", srv.URL)
+			req.AddCookie(d.AuthCookie())
 			if resp, err := http.DefaultClient.Do(req); err == nil {
 				_ = resp.Body.Close()
 				if resp.StatusCode == http.StatusNoContent {
@@ -161,10 +162,11 @@ func TestEndToEnd(t *testing.T) {
 }
 
 // pendingQS scrapes the pending question set id from the SSE ask event.
-func pendingQS(t *testing.T, base string) string {
+func pendingQS(t *testing.T, base string, auth *http.Cookie) string {
 	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
 	defer cancel()
 	req, _ := http.NewRequestWithContext(ctx, http.MethodGet, base+"/w/ws_e2e/events", nil)
+	req.AddCookie(auth)
 	resp, err := http.DefaultClient.Do(req)
 	if err != nil {
 		return "none"
