@@ -133,7 +133,13 @@ func (h *harness) do(method, path string, form url.Values, hdr map[string]string
 	if method == http.MethodPost {
 		req.Header.Set("Origin", h.http.URL)
 	}
+	if _, ok := hdr[noAuth]; !ok {
+		req.AddCookie(h.d.AuthCookie())
+	}
 	for k, v := range hdr {
+		if k == noAuth {
+			continue
+		}
 		req.Header.Set(k, v)
 	}
 	if hh, ok := hdr["Host"]; ok {
@@ -332,7 +338,9 @@ func TestArchiveAndAdopt(t *testing.T) {
 
 	// The old page URL redirects.
 	client := &http.Client{CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
-	resp, err := client.Get(h.http.URL + "/w/ws_A")
+	req, _ := http.NewRequest(http.MethodGet, h.http.URL+"/w/ws_A", nil)
+	req.AddCookie(h.d.AuthCookie())
+	resp, err := client.Do(req)
 	require.NoError(t, err)
 	_ = resp.Body.Close()
 	assert.Equal(t, http.StatusFound, resp.StatusCode)
@@ -364,6 +372,7 @@ func TestSSEInitialState(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 	defer cancel()
 	req, _ := http.NewRequestWithContext(ctx, http.MethodGet, h.http.URL+"/w/ws_A/events", nil)
+	req.AddCookie(h.d.AuthCookie())
 	resp, err := http.DefaultClient.Do(req)
 	require.NoError(t, err)
 	defer resp.Body.Close()

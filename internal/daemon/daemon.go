@@ -24,6 +24,9 @@ type Daemon struct {
 	BaseURL string
 	Logf    func(format string, args ...any)
 
+	// token is the HTTP access key (auth.go).
+	token string
+
 	mu         sync.Mutex
 	workspaces map[string]*Workspace
 	// pendingCwd keeps a session folder the hook reported before the
@@ -46,6 +49,7 @@ type Daemon struct {
 func New(version string) *Daemon {
 	d := &Daemon{
 		Version:    version,
+		token:      NewToken(),
 		Logf:       func(string, ...any) {},
 		workspaces: map[string]*Workspace{},
 		pendingCwd: map[int]pendingCwd{},
@@ -97,7 +101,7 @@ func (d *Daemon) hello(c *Conn, h *protocol.Hello) (*protocol.HelloAck, error) {
 	d.mu.Lock()
 	defer d.mu.Unlock()
 	d.lastActive = time.Now()
-	ack := &protocol.HelloAck{DaemonVersion: d.Version, URL: d.wsURL(h.WS)}
+	ack := &protocol.HelloAck{DaemonVersion: d.Version, URL: d.entryURL("/w/" + h.WS)}
 
 	w := d.workspaces[h.WS]
 	if w != nil {
@@ -136,7 +140,7 @@ func (d *Daemon) active(pids []int, cwd string) *protocol.ActiveResult {
 		// ask mode is off, it no longer blocks the built-in question tool.
 		specOpen := w.Root != nil && w.Done == nil && !w.RootAuto && !w.Released
 		if specOpen || w.AskMode {
-			return &protocol.ActiveResult{Active: true, WS: w.ID, URL: d.wsURL(w.ID), AskMode: !specOpen, InChat: w.InChat}
+			return &protocol.ActiveResult{Active: true, WS: w.ID, URL: d.entryURL("/w/" + w.ID), AskMode: !specOpen, InChat: w.InChat}
 		}
 	}
 	return &protocol.ActiveResult{}

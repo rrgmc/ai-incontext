@@ -32,6 +32,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/rrgmc/ai-incontext/internal/daemon"
 	"github.com/rrgmc/ai-incontext/internal/protocol"
 	"github.com/rrgmc/ai-incontext/internal/testenv"
 )
@@ -60,6 +61,15 @@ func (e *multiEnv) environ() []string {
 }
 
 func (e *multiEnv) base() string { return "http://" + e.addr }
+
+// auth adds the daemon's access key, read from its file beside the socket.
+func (e *multiEnv) auth(req *http.Request) *http.Request {
+	b, err := os.ReadFile(daemon.TokenPath(e.sock))
+	require.NoError(e.t, err)
+	_, port, _ := net.SplitHostPort(e.addr)
+	req.AddCookie(&http.Cookie{Name: daemon.CookieName(port), Value: strings.TrimSpace(string(b))})
+	return req
+}
 
 func newMultiEnv(t *testing.T) *multiEnv {
 	if testing.Short() {
@@ -201,7 +211,7 @@ func (e *multiEnv) show(p *project) {
 	i := strings.Index(out, e.base()+"/w/")
 	require.GreaterOrEqual(e.t, i, 0, out)
 	rest := out[i+len(e.base()+"/w/"):]
-	p.ws = rest[:strings.IndexAny(rest, "\"\\ \n")]
+	p.ws = rest[:strings.IndexAny(rest, "?\"\\ \n")]
 }
 
 // askEvent returns the data of the workspace's SSE ask event ("" if the
@@ -210,7 +220,7 @@ func (e *multiEnv) askEvent(ws string) string {
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 	defer cancel()
 	req, _ := http.NewRequestWithContext(ctx, http.MethodGet, e.base()+"/w/"+ws+"/events", nil)
-	resp, err := http.DefaultClient.Do(req)
+	resp, err := http.DefaultClient.Do(e.auth(req))
 	if err != nil {
 		return ""
 	}
@@ -252,7 +262,7 @@ func (e *multiEnv) answer(ws, qs, choice string) {
 		strings.NewReader(url.Values{"sel.q1": {choice}}.Encode()))
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	req.Header.Set("Origin", e.base())
-	resp, err := http.DefaultClient.Do(req)
+	resp, err := http.DefaultClient.Do(e.auth(req))
 	require.NoError(e.t, err)
 	_ = resp.Body.Close()
 	require.Equal(e.t, http.StatusNoContent, resp.StatusCode, "answer %s/%s", ws, qs)
@@ -367,7 +377,8 @@ func TestMultiSession(t *testing.T) {
 	oldWS := alpha.ws
 	require.NoError(t, alpha.session.Close())
 	require.Eventually(t, func() bool {
-		resp, err := http.Get(e.base() + "/")
+		req, _ := http.NewRequest(http.MethodGet, e.base()+"/", nil)
+		resp, err := http.DefaultClient.Do(e.auth(req))
 		if err != nil {
 			return false
 		}
@@ -383,7 +394,8 @@ func TestMultiSession(t *testing.T) {
 	assert.NotEqual(t, oldWS, alpha.ws, "the resumed session is a new bridge")
 
 	noRedirect := &http.Client{CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
-	resp, err := noRedirect.Get(e.base() + "/w/" + oldWS)
+	req, _ := http.NewRequest(http.MethodGet, e.base()+"/w/"+oldWS, nil)
+	resp, err := noRedirect.Do(e.auth(req))
 	require.NoError(t, err)
 	_ = resp.Body.Close()
 	assert.Equal(t, http.StatusFound, resp.StatusCode, "the old page redirects")
@@ -401,7 +413,7 @@ func historyEvent(t *testing.T, e *multiEnv, ws string) string {
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 	defer cancel()
 	req, _ := http.NewRequestWithContext(ctx, http.MethodGet, e.base()+"/w/"+ws+"/events", nil)
-	resp, err := http.DefaultClient.Do(req)
+	resp, err := http.DefaultClient.Do(e.auth(req))
 	require.NoError(t, err)
 	defer resp.Body.Close()
 	sc := bufio.NewScanner(resp.Body)
